@@ -1,3 +1,8 @@
 <Solution>
+  <Folder Name="/Solution Items/">
+    <File Path=".gitignore" />
+  </Folder>
   <Project Path="Savanna.Console/Savanna.Console.csproj" />
+  <Project Path="Savanna.Core/Savanna.Core.csproj" />
+  <Project Path="Savanna.Tests/Savanna.Tests.csproj" />
 </Solution>

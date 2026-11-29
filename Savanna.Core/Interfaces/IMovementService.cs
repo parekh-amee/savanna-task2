@@ -4,5 +4,5 @@ namespace Savanna.Core.Interfaces;
 
 public interface IMovementService
 {
-    void Move(Animal animal , Position destination , SavannaState state);
+    void ApplyMoves(IReadOnlyDictionary<Animal , Position> proposedMoves , SavannaState state);
 }

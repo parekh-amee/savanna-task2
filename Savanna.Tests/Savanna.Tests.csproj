@@ -19,6 +19,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\Savanna.Console\Savanna.Console.csproj" />
+    <ProjectReference Include="..\Savanna.Console\Savanna.Console.csproj" />
     <ProjectReference Include="..\Savanna.Core\Savanna.Core.csproj" />
   </ItemGroup>
 

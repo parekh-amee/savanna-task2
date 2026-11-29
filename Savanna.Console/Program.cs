@@ -1,68 +1,36 @@
-﻿using Savanna.Core.Behaviors;
-using Savanna.Core.Enums;
+﻿using Savanna.ConsoleApp.Configuration;
+using Savanna.ConsoleApp.Controllers;
+using Savanna.ConsoleApp.Services;
+using Savanna.ConsoleApp.Views;
+using Savanna.Core.Behaviors;
 using Savanna.Core.Interfaces;
 using Savanna.Core.Models;
 using Savanna.Core.Services;
 
-namespace Savanna.Console;
+var settings = new SavannaSettings();
 
-internal class Program
+var state = new SavannaState
 {
-    private static void Main(string[] args)
-    {
-        var state = new SavannaState(10 , 10);
+    Width = settings.FieldWidth ,
+    Height = settings.FieldHeight
+};
 
-        IMovementService movementService = new MovementService();
+IAnimalBehavior[] behaviors =
+[
+    new AntelopeBehavior(),
+    new LionBehavior()
+];
 
-        IAnimalBehavior[] behaviors =
-        {
-            new AntelopeBehavior(),
-            new LionBehavior()
-        };
+IMovementService movementService = new MovementService();
 
-        ISimulationService simulationService = new SimulationService(movementService , behaviors);
+IAnimalSpawnService spawnService = new AnimalSpawnService(behaviors);
 
-        IAnimalSpawnService spawnService = new AnimalSpawnService();
+ISimulationService simulationService = new SimulationService(movementService , behaviors);
 
-        var renderer = new ConsoleRenderer();
+var terminal = new ConsoleTerminal();
 
-        var isRunning = true;
+var view = new ConsoleView(terminal);
 
-        while (isRunning)
-        {
-            renderer.Render(state);
+var controller = new SavannaController(state , settings , view , spawnService , simulationService , behaviors);
 
-            var key = System.Console.ReadKey(true).Key;
-
-            try
-            {
-                switch (key)
-                {
-                    case ConsoleKey.A:
-                        spawnService.Spawn(AnimalType.Antelope , state);
-                        break;
-
-                    case ConsoleKey.L:
-                        spawnService.Spawn(AnimalType.Lion , state);
-                        break;
-
-                    case ConsoleKey.Enter:
-                        simulationService.RunRound(state);
-                        break;
-
-                    case ConsoleKey.Q:
-                        isRunning = false;
-                        break;
-                }
-            }
-            catch (InvalidOperationException exception)
-            {
-                System.Console.WriteLine(exception.Message);
-                System.Console.WriteLine("Press any key to continue...");
-                System.Console.ReadKey(true);
-            }
-        }
-
-        System.Console.WriteLine("Savanna simulation finished.");
-    }
-}
+controller.Run();
