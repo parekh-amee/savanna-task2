@@ -10,6 +10,7 @@ public interface IAnimalBehavior
     string DisplayName { get; }
 
     char Symbol { get; }
+    
 
     int VisionRange { get; }
 
