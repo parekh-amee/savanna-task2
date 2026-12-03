@@ -5,19 +5,10 @@ namespace Savanna.Core.Behaviors;
 
 public class AntelopeBehavior : IAnimalBehavior
 {
-    private static readonly string[] NoHuntingTargets = [];
-
-    public string AnimalId => "Antelope";
-
-    public string DisplayName => "Antelope";
-
-    public char Symbol => 'A';
-
-    public int VisionRange => 3;
-
-    public int Speed => 2;
-
-    public IReadOnlyCollection<string> Hunts => NoHuntingTargets;
+    public bool CanHandle(Animal animal)
+    {
+        return animal is Antelope;
+    }
 
     public Position GetNextPosition(Animal animal , SavannaState state)
     {
@@ -44,6 +35,6 @@ public class AntelopeBehavior : IAnimalBehavior
 
     public void PerformAction(Animal animal , SavannaState state)
     {
-        // Antelopes have no special action in Iteration 1.
+        //no special action for antelope, they just move away from threats
     }
 }

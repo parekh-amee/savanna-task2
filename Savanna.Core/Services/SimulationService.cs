@@ -6,9 +6,7 @@ namespace Savanna.Core.Services;
 public class SimulationService : ISimulationService
 {
     private readonly IMovementService _movementService;
-
-    private readonly IReadOnlyDictionary<string , IAnimalBehavior>
-        _behaviors;
+    private readonly IReadOnlyCollection<IAnimalBehavior> _behaviors;
 
     public SimulationService(IMovementService movementService , IEnumerable<IAnimalBehavior> behaviors)
     {
@@ -16,8 +14,7 @@ public class SimulationService : ISimulationService
         ArgumentNullException.ThrowIfNull(behaviors);
 
         _movementService = movementService;
-
-        _behaviors = behaviors.ToDictionary(behavior => behavior.AnimalId , StringComparer.OrdinalIgnoreCase);
+        _behaviors = behaviors.ToArray();
     }
 
     public void RunRound(SavannaState state)
@@ -29,14 +26,14 @@ public class SimulationService : ISimulationService
         for (var opportunity = 0; opportunity < maximumSpeed; opportunity++)
         {
             var animalsForThisOpportunity = state.Animals.Where(animal => animal.Speed > opportunity).ToArray();
-
             var proposedMoves = new Dictionary<Animal , Position>();
-
             var activeBehaviors = new Dictionary<Animal , IAnimalBehavior>();
 
             foreach (var animal in animalsForThisOpportunity)
             {
-                if (!_behaviors.TryGetValue(animal.AnimalId , out var behavior))
+                var behavior = _behaviors.FirstOrDefault(candidate => candidate.CanHandle(animal));
+
+                if (behavior is null)
                 {
                     throw new InvalidOperationException($"No behaviour is registered for animal '{animal.AnimalId}'.");
                 }

@@ -1,7 +1,6 @@
 ﻿using System.Text;
 using Savanna.ConsoleApp.Configuration;
 using Savanna.ConsoleApp.Interfaces;
-using Savanna.Core.Interfaces;
 using Savanna.Core.Models;
 
 namespace Savanna.ConsoleApp.Views;
@@ -19,13 +18,10 @@ public class ConsoleView
         _output = output ?? global::System.Console.Out;
     }
 
-    public void Render(SavannaState state , IEnumerable<IAnimalBehavior> behaviors , SavannaSettings settings)
+    public void Render(SavannaState state , SavannaSettings settings)
     {
         ArgumentNullException.ThrowIfNull(state);
-        ArgumentNullException.ThrowIfNull(behaviors);
         ArgumentNullException.ThrowIfNull(settings);
-
-        var behaviorById = behaviors.ToDictionary(behavior => behavior.AnimalId , StringComparer.OrdinalIgnoreCase);
 
         _terminal.ClearScreen();
 
@@ -40,9 +36,9 @@ public class ConsoleView
             {
                 var position = new Position(x , y);
 
-                if (state.AnimalsByPosition.TryGetValue(position , out var animal) && behaviorById.TryGetValue(animal.AnimalId , out var behavior))
+                if (state.AnimalsByPosition.TryGetValue(position , out var animal))
                 {
-                    frame.Append(behavior.Symbol).Append(' ');
+                    frame.Append(animal.Symbol).Append(' ');
                 }
                 else
                 {
@@ -55,25 +51,21 @@ public class ConsoleView
 
         frame.AppendLine();
 
-        foreach (var behavior in behaviorById.Values)
+        foreach (var spawnKey in settings.SpawnKeys)
         {
-            var count = state.Animals.Count(animal => string.Equals(animal.AnimalId , behavior.AnimalId , StringComparison.OrdinalIgnoreCase));
+            var count = state.Animals.Count(animal => string.Equals(animal.AnimalId , spawnKey.Value , StringComparison.OrdinalIgnoreCase));
 
-            frame.AppendLine($"{behavior.DisplayName}: {count}");
+            frame.AppendLine($"{spawnKey.Value}: {count}");
         }
 
         frame.AppendLine();
 
         foreach (var spawnKey in settings.SpawnKeys)
         {
-            if (behaviorById.TryGetValue(spawnKey.Value , out var behavior))
-            {
-                frame.AppendLine($"{spawnKey.Key} - Add {behavior.DisplayName}");
-            }
+            frame.AppendLine($"{spawnKey.Key} - Add {spawnKey.Value}");
         }
 
         frame.AppendLine($"{settings.RunRoundKey} - Run one round");
-
         frame.AppendLine($"{settings.QuitKey} - Quit");
 
         _output.Write(frame.ToString());

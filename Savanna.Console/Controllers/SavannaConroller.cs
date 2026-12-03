@@ -5,7 +5,6 @@ using Savanna.Core.Models;
 
 namespace Savanna.ConsoleApp.Controllers;
 
-// Coordinates user input and application services.
 public class SavannaController
 {
     private readonly SavannaState _state;
@@ -15,24 +14,19 @@ public class SavannaController
     private readonly IAnimalSpawnService _spawnService;
     private readonly ISimulationService _simulationService;
 
-    private readonly IReadOnlyCollection<IAnimalBehavior>
-        _behaviors;
-
-    public SavannaController(SavannaState state , SavannaSettings settings , ConsoleView view , IAnimalSpawnService spawnService , ISimulationService simulationService , IEnumerable<IAnimalBehavior> behaviors)
+    public SavannaController(SavannaState state , SavannaSettings settings , ConsoleView view , IAnimalSpawnService spawnService , ISimulationService simulationService)
     {
         ArgumentNullException.ThrowIfNull(state);
         ArgumentNullException.ThrowIfNull(settings);
         ArgumentNullException.ThrowIfNull(view);
         ArgumentNullException.ThrowIfNull(spawnService);
         ArgumentNullException.ThrowIfNull(simulationService);
-        ArgumentNullException.ThrowIfNull(behaviors);
 
         _state = state;
         _settings = settings;
         _view = view;
         _spawnService = spawnService;
         _simulationService = simulationService;
-        _behaviors = behaviors.ToArray();
     }
 
     public void Run()
@@ -41,7 +35,7 @@ public class SavannaController
 
         while (isRunning)
         {
-            _view.Render(_state , _behaviors , _settings);
+            _view.Render(_state , _settings);
 
             var key = _view.ReadKey();
 
@@ -63,9 +57,7 @@ public class SavannaController
             catch (InvalidOperationException exception)
             {
                 _view.DisplayMessage(exception.Message);
-
                 _view.DisplayMessage("Press any key to continue...");
-
                 _view.ReadKey();
             }
         }

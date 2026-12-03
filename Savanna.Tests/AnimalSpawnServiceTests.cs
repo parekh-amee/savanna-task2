@@ -1,6 +1,4 @@
-﻿using Moq;
-using Savanna.Core.Interfaces;
-using Savanna.Core.Models;
+﻿using Savanna.Core.Models;
 using Savanna.Core.Services;
 
 namespace Savanna.Tests;
@@ -8,66 +6,76 @@ namespace Savanna.Tests;
 [TestFixture]
 public class AnimalSpawnServiceTests
 {
-    private static Mock<IAnimalBehavior> CreateBehavior(
-        string id = "Antelope" , int visionRange = 3 , int speed = 2 ,
-        params string[] hunts)
-    {
-        var behavior = new Mock<IAnimalBehavior>();
-        behavior.SetupGet(x => x.AnimalId).Returns(id);
-        behavior.SetupGet(x => x.VisionRange).Returns(visionRange);
-        behavior.SetupGet(x => x.Speed).Returns(speed);
-        behavior.SetupGet(x => x.Hunts).Returns(hunts);
-        return behavior;
-    }
+    private readonly AnimalSpawnService _service = new();
 
-    [Test]
-    public void Spawn_RegisteredAnimal_AddsAnimalWithBehaviorProperties()
+    [TestCase("Antelope" , typeof(Antelope))]
+    [TestCase("antelope" , typeof(Antelope))]
+    [TestCase("Lion" , typeof(Lion))]
+    [TestCase("lion" , typeof(Lion))]
+    public void Spawn_KnownAnimal_CreatesCorrectAnimalType(string animalId , Type expectedType)
     {
-        var behavior = CreateBehavior("Antelope" , 3 , 2);
-        var service = new AnimalSpawnService([behavior.Object]);
         var state = new SavannaState { Width = 4 , Height = 4 };
 
-        var animal = service.Spawn("antelope" , state);
+        var animal = _service.Spawn(animalId , state);
 
-        Assert.That(animal.AnimalId , Is.EqualTo("Antelope"));
-        Assert.That(animal.VisionRange , Is.EqualTo(3));
-        Assert.That(animal.Speed , Is.EqualTo(2));
+        Assert.That(animal.GetType() , Is.EqualTo(expectedType));
         Assert.That(state.AnimalsByPosition[animal.Position] , Is.SameAs(animal));
         Assert.That(animal.Position.X , Is.InRange(0 , 3));
         Assert.That(animal.Position.Y , Is.InRange(0 , 3));
     }
 
     [Test]
+    public void Spawn_Antelope_HasCorrectProperties()
+    {
+        var state = new SavannaState { Width = 4 , Height = 4 };
+
+        var animal = _service.Spawn("Antelope" , state);
+
+        Assert.That(animal.AnimalId , Is.EqualTo("Antelope"));
+        Assert.That(animal.DisplayName , Is.EqualTo("Antelope"));
+        Assert.That(animal.Symbol , Is.EqualTo('A'));
+        Assert.That(animal.VisionRange , Is.EqualTo(3));
+        Assert.That(animal.Speed , Is.EqualTo(2));
+        Assert.That(animal.HuntsAnimalIds , Is.Empty);
+    }
+
+    [Test]
+    public void Spawn_Lion_HasCorrectProperties()
+    {
+        var state = new SavannaState { Width = 4 , Height = 4 };
+
+        var animal = _service.Spawn("Lion" , state);
+
+        Assert.That(animal.AnimalId , Is.EqualTo("Lion"));
+        Assert.That(animal.DisplayName , Is.EqualTo("Lion"));
+        Assert.That(animal.Symbol , Is.EqualTo('L'));
+        Assert.That(animal.VisionRange , Is.EqualTo(4));
+        Assert.That(animal.Speed , Is.EqualTo(2));
+        Assert.That(animal.HuntsAnimalIds , Does.Contain("Antelope"));
+    }
+
+    [Test]
     public void Spawn_UnknownAnimal_ThrowsArgumentException()
     {
-        var service = new AnimalSpawnService([CreateBehavior().Object]);
         var state = new SavannaState { Width = 3 , Height = 3 };
 
-        Assert.Throws<ArgumentException>(() => service.Spawn("Zebra" , state));
+        Assert.Throws<ArgumentException>(() => _service.Spawn("Zebra" , state));
     }
 
     [Test]
     public void Spawn_FullField_ThrowsInvalidOperationException()
     {
-        var service = new AnimalSpawnService([CreateBehavior().Object]);
         var state = new SavannaState { Width = 1 , Height = 1 };
-        var existing = new Animal { AnimalId = "Lion" , Position = new Position(0 , 0) };
-        state.AnimalsByPosition.Add(existing.Position , existing);
+        var existingAnimal = new Lion(new Position(0 , 0));
 
-        Assert.Throws<InvalidOperationException>(() => service.Spawn("Antelope" , state));
+        state.AnimalsByPosition.Add(existingAnimal.Position , existingAnimal);
+
+        Assert.Throws<InvalidOperationException>(() => _service.Spawn("Antelope" , state));
     }
 
     [Test]
     public void Spawn_NullState_ThrowsArgumentNullException()
     {
-        var service = new AnimalSpawnService([CreateBehavior().Object]);
-
-        Assert.Throws<ArgumentNullException>(() => service.Spawn("Antelope" , null!));
-    }
-
-    [Test]
-    public void Constructor_NullBehaviors_ThrowsArgumentNullException()
-    {
-        Assert.Throws<ArgumentNullException>(() => new AnimalSpawnService(null!));
+        Assert.Throws<ArgumentNullException>(() => _service.Spawn("Antelope" , null!));
     }
 }

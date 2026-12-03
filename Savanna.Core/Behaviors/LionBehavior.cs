@@ -5,19 +5,10 @@ namespace Savanna.Core.Behaviors;
 
 public class LionBehavior : IAnimalBehavior
 {
-    private static readonly string[] Prey = ["Antelope"];
-
-    public string AnimalId => "Lion";
-
-    public string DisplayName => "Lion";
-
-    public char Symbol => 'L';
-
-    public int VisionRange => 4;
-
-    public int Speed => 2;
-
-    public IReadOnlyCollection<string> Hunts => Prey;
+    public bool CanHandle(Animal animal)
+    {
+        return animal is Lion;
+    }
 
     public Position GetNextPosition(Animal animal , SavannaState state)
     {

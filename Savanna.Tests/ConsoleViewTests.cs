@@ -1,8 +1,6 @@
 ﻿using Savanna.ConsoleApp.Configuration;
 using Savanna.ConsoleApp.Interfaces;
-using Savanna.Core.Interfaces;
 using Savanna.ConsoleApp.Views;
-using Savanna.Core.Behaviors;
 using Savanna.Core.Models;
 
 namespace Savanna.Tests;
@@ -16,20 +14,29 @@ public class ConsoleViewTests
         var terminal = new FakeConsoleTerminal();
         var output = new StringWriter();
         var view = new ConsoleView(terminal , output);
+
         var state = new SavannaState { Width = 3 , Height = 2 };
-        var antelope = new Animal { AnimalId = "Antelope" , Position = new Position(1 , 0) };
+        var antelope = new Antelope(new Position(1 , 0));
+        var lion = new Lion(new Position(2 , 1));
+
         state.AnimalsByPosition.Add(antelope.Position , antelope);
-        IAnimalBehavior[] behaviors = { new AntelopeBehavior() , new LionBehavior() };
+        state.AnimalsByPosition.Add(lion.Position , lion);
 
-        view.Render(state , behaviors , new SavannaSettings());
+        var settings = new SavannaSettings();
 
-        Assert.That(output.ToString() , Does.Contain("A "));
-        Assert.That(output.ToString() , Does.Contain("Antelope: 1"));
-        Assert.That(output.ToString() , Does.Contain("Lion: 0"));
-        Assert.That(output.ToString() , Does.Contain("A - Add Antelope"));
-        Assert.That(output.ToString() , Does.Contain("L - Add Lion"));
-        Assert.That(output.ToString() , Does.Contain("Enter - Run one round"));
-        Assert.That(output.ToString() , Does.Contain("Q - Quit"));
+        view.Render(state , settings);
+
+        var renderedOutput = output.ToString();
+
+        Assert.That(renderedOutput , Does.Contain("A "));
+        Assert.That(renderedOutput , Does.Contain("L "));
+        Assert.That(renderedOutput , Does.Contain("Antelope: 1"));
+        Assert.That(renderedOutput , Does.Contain("Lion: 1"));
+        Assert.That(renderedOutput , Does.Contain("A - Add Antelope"));
+        Assert.That(renderedOutput , Does.Contain("L - Add Lion"));
+        Assert.That(renderedOutput , Does.Contain("Enter - Run one round"));
+        Assert.That(renderedOutput , Does.Contain("Q - Quit"));
+
         Assert.That(terminal.ClearScreenCalls , Is.EqualTo(1));
     }
 
@@ -63,9 +70,16 @@ public class ConsoleViewTests
 internal sealed class FakeConsoleTerminal(params ConsoleKey[] keys) : IConsoleTerminal
 {
     private readonly Queue<ConsoleKey> _keys = new(keys);
+
     public int ClearScreenCalls { get; private set; }
 
-    public ConsoleKey ReadKey() => _keys.Dequeue();
+    public ConsoleKey ReadKey()
+    {
+        return _keys.Dequeue();
+    }
 
-    public void ClearScreen() => ClearScreenCalls++;
+    public void ClearScreen()
+    {
+        ClearScreenCalls++;
+    }
 }

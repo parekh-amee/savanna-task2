@@ -2,9 +2,9 @@
 using Savanna.ConsoleApp.Configuration;
 using Savanna.ConsoleApp.Controllers;
 using Savanna.ConsoleApp.Views;
-using Savanna.Core.Behaviors;
 using Savanna.Core.Interfaces;
 using Savanna.Core.Models;
+using Savanna.Core.Services;
 
 namespace Savanna.Tests;
 
@@ -16,17 +16,17 @@ public class SavannaControllerTests
     {
         var terminal = new FakeConsoleTerminal(ConsoleKey.A , ConsoleKey.Q);
         var output = new StringWriter();
-        var behaviors = new IAnimalBehavior[] { new AntelopeBehavior() , new LionBehavior() };
         var state = new SavannaState { Width = 5 , Height = 5 };
         var settings = new SavannaSettings();
         var view = new ConsoleView(terminal , output);
-        var spawn = new Savanna.Core.Services.AnimalSpawnService(behaviors);
+        var spawn = new AnimalSpawnService();
         var simulation = new Mock<ISimulationService>();
-        var controller = new SavannaController(state , settings , view , spawn , simulation.Object , behaviors);
+        var controller = new SavannaController(state , settings , view , spawn , simulation.Object);
 
         controller.Run();
 
         Assert.That(state.Animals , Has.Count.EqualTo(1));
+        Assert.That(state.Animals.Single() , Is.TypeOf<Antelope>());
         Assert.That(state.Animals.Single().AnimalId , Is.EqualTo("Antelope"));
         Assert.That(output.ToString() , Does.Contain("Savanna simulation finished."));
     }
@@ -36,12 +36,9 @@ public class SavannaControllerTests
     {
         var terminal = new FakeConsoleTerminal(ConsoleKey.Enter , ConsoleKey.Q);
         var output = new StringWriter();
-        var behaviors = new IAnimalBehavior[] { new AntelopeBehavior() , new LionBehavior() };
         var state = new SavannaState { Width = 5 , Height = 5 };
         var simulation = new Mock<ISimulationService>();
-        var controller = new SavannaController(
-            state , new SavannaSettings() , new ConsoleView(terminal , output) ,
-            new Savanna.Core.Services.AnimalSpawnService(behaviors) , simulation.Object , behaviors);
+        var controller = new SavannaController(state , new SavannaSettings() , new ConsoleView(terminal , output) , new AnimalSpawnService() , simulation.Object);
 
         controller.Run();
 
@@ -49,21 +46,38 @@ public class SavannaControllerTests
     }
 
     [Test]
+    public void Run_WhenUserPressesL_AddsLion()
+    {
+        var terminal = new FakeConsoleTerminal(ConsoleKey.L , ConsoleKey.Q);
+
+        var state = new SavannaState { Width = 5 , Height = 5 };
+        var output = new StringWriter();
+        var controller = new SavannaController(state , new SavannaSettings() , new ConsoleView(terminal , output) , new AnimalSpawnService() , new Mock<ISimulationService>().Object);
+
+        controller.Run();
+
+        Assert.That(state.Animals , Has.Count.EqualTo(1));
+        Assert.That(state.Animals.Single() , Is.TypeOf<Lion>());
+    }
+
+    [Test]
     public void Constructor_NullDependencies_ThrowsArgumentNullException()
     {
-        var behaviors = new IAnimalBehavior[] { new AntelopeBehavior() };
         var state = new SavannaState { Width = 2 , Height = 2 };
         var settings = new SavannaSettings();
         var terminal = new FakeConsoleTerminal(ConsoleKey.Q);
         var view = new ConsoleView(terminal , new StringWriter());
-        var spawn = new Savanna.Core.Services.AnimalSpawnService(behaviors);
+        var spawn = new AnimalSpawnService();
         var simulation = new Mock<ISimulationService>();
 
-        Assert.Throws<ArgumentNullException>(() => new SavannaController(null! , settings , view , spawn , simulation.Object , behaviors));
-        Assert.Throws<ArgumentNullException>(() => new SavannaController(state , null! , view , spawn , simulation.Object , behaviors));
-        Assert.Throws<ArgumentNullException>(() => new SavannaController(state , settings , null! , spawn , simulation.Object , behaviors));
-        Assert.Throws<ArgumentNullException>(() => new SavannaController(state , settings , view , null! , simulation.Object , behaviors));
-        Assert.Throws<ArgumentNullException>(() => new SavannaController(state , settings , view , spawn , null! , behaviors));
-        Assert.Throws<ArgumentNullException>(() => new SavannaController(state , settings , view , spawn , simulation.Object , null!));
+        Assert.Throws<ArgumentNullException>(() => new SavannaController(null! , settings , view , spawn , simulation.Object));
+
+        Assert.Throws<ArgumentNullException>(() => new SavannaController(state , null! , view , spawn , simulation.Object));
+
+        Assert.Throws<ArgumentNullException>(() => new SavannaController(state , settings , null! , spawn , simulation.Object));
+
+        Assert.Throws<ArgumentNullException>(() => new SavannaController(state , settings , view , null! , simulation.Object));
+
+        Assert.Throws<ArgumentNullException>(() => new SavannaController(state , settings , view , spawn , null!));
     }
 }

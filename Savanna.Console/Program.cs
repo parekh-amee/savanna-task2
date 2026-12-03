@@ -23,7 +23,7 @@ IAnimalBehavior[] behaviors =
 
 IMovementService movementService = new MovementService();
 
-IAnimalSpawnService spawnService = new AnimalSpawnService(behaviors);
+IAnimalSpawnService spawnService = new AnimalSpawnService();
 
 ISimulationService simulationService = new SimulationService(movementService , behaviors);
 
@@ -31,6 +31,6 @@ var terminal = new ConsoleTerminal();
 
 var view = new ConsoleView(terminal);
 
-var controller = new SavannaController(state , settings , view , spawnService , simulationService , behaviors);
+var controller = new SavannaController(state , settings , view , spawnService , simulationService);
 
 controller.Run();

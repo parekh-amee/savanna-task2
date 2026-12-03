@@ -1,16 +1,25 @@
-﻿using Savanna.Core.Enums;
+﻿namespace Savanna.Core.Models;
 
-namespace Savanna.Core.Models;
-
-public class Animal
+public abstract class Animal
 {
-    public string AnimalId { get; set; } = string.Empty;
+    protected Animal(Position position , int visionRange , int speed)
+    {
+        Position = position;
+        VisionRange = visionRange;
+        Speed = speed;
+    }
 
     public Position Position { get; set; }
 
-    public int VisionRange { get; set; }
+    public int VisionRange { get; }
 
-    public int Speed { get; set; }
+    public int Speed { get; }
 
-    public IReadOnlyCollection<string> HuntsAnimalIds { get; set; } = Array.Empty<string>();
+    public abstract string AnimalId { get; }
+
+    public abstract string DisplayName { get; }
+
+    public abstract char Symbol { get; }
+
+    public abstract IReadOnlyCollection<string> HuntsAnimalIds { get; }
 }
