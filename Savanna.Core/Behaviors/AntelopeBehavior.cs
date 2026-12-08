@@ -1,40 +1,20 @@
-﻿using Savanna.Core.Interfaces;
-using Savanna.Core.Models;
+﻿using Savanna.Core.Models;
 
 namespace Savanna.Core.Behaviors;
 
-public class AntelopeBehavior : IAnimalBehavior
+public class AntelopeBehavior : AnimalBehavior<Antelope>
 {
-    public bool CanHandle(Animal animal)
+    protected override IEnumerable<Animal> FindTargets(Antelope animal , SavannaState state)
     {
-        return animal is Antelope;
+        return FindThreats(state , animal);
     }
 
-    public Position GetNextPosition(Animal animal , SavannaState state)
+    protected override Position SelectPosition(Antelope animal , IReadOnlyCollection<Position> availablePositions , IReadOnlyCollection<Animal> visibleTargets)
     {
-        var availablePositions = BehaviorHelper.GetAvailableNeighbours(animal , state);
+        var safestDistance = availablePositions.Max(position => visibleTargets.Min(threat => Distance(position , threat.Position)));
 
-        if (availablePositions.Length == 0)
-        {
-            return animal.Position;
-        }
+        var safestPositions = availablePositions.Where(position => visibleTargets.Min(threat => Distance(position , threat.Position)) == safestDistance).ToArray();
 
-        var visibleThreats = BehaviorHelper.FindThreats(state , animal).Where(threat => BehaviorHelper.Distance(animal.Position , threat.Position) <= animal.VisionRange).ToArray();
-
-        if (visibleThreats.Length == 0)
-        {
-            return BehaviorHelper.ChooseRandom(availablePositions);
-        }
-
-        var safestDistance = availablePositions.Max(position => visibleThreats.Min(threat => BehaviorHelper.Distance(position , threat.Position)));
-
-        var safestPositions = availablePositions.Where(position => visibleThreats.Min(threat => BehaviorHelper.Distance(position , threat.Position)) == safestDistance).ToArray();
-
-        return BehaviorHelper.ChooseRandom(safestPositions);
-    }
-
-    public void PerformAction(Animal animal , SavannaState state)
-    {
-        //no special action for antelope, they just move away from threats
+        return ChooseRandom(safestPositions);
     }
 }

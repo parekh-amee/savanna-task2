@@ -19,7 +19,6 @@ public class SimulationServiceTests
         behavior.Setup(x => x.GetNextPosition(It.IsAny<Animal>() , It.IsAny<SavannaState>())).Returns((Animal animal , SavannaState _) => animal.Position);
 
         var service = new SimulationService(movement.Object , [behavior.Object]);
-
         var state = new SavannaState { Width = 4 , Height = 4 };
         var animal = new Antelope(new Position(1 , 1));
 

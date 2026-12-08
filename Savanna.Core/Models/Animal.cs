@@ -17,7 +17,7 @@ public abstract class Animal
 
     public abstract string AnimalId { get; }
 
-    public abstract string DisplayName { get; }
+    public virtual string DisplayName => AnimalId;
 
     public abstract char Symbol { get; }
 
